@@ -15,7 +15,7 @@ export default {
           '400': '#6b9681',
           '500': '#517b67',
           '600': '#3f6252',
-          '700': '#395649', // COLOR PRINCIPAL OFICIAL ESPOCH NOC
+          '700': '#395649', // Color principal oficial NetMonitor
           '800': '#2d4239',
           '900': '#293831',
           '950': '#141f1b'

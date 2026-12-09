@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "Backend API y Daemon Centinela del Sistema de Monitoreo de Redes - ESPOCH",
+  "description": "Backend API y Daemon Centinela de la plataforma NetMonitor para monitoreo y administración de redes",
   "type": "module",
   "main": "server.js",
   "scripts": {
