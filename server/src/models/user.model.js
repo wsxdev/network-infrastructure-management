@@ -39,6 +39,10 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    tempPasswordExpiresAt: {
+      type: Date,
+      default: null
+    },
     failedAttempts: {
       type: Number,
       default: 0,
@@ -50,6 +54,11 @@ const userSchema = new mongoose.Schema(
     },
     lastLogin: {
       type: Date,
+      default: null
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
       default: null
     }
   },

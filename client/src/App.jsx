@@ -37,6 +37,8 @@ export function App() {
             <Route path="/alertas" element={<AlertsPage />} />
             <Route path="/incidentes" element={<IncidentsPage />} />
             <Route path="/administracion/usuarios" element={<UsersPage />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/settings/users" element={<UsersPage />} />
             <Route path="/administracion/configuracion" element={<SettingsPage />} />
             <Route path="/reportes" element={<ReportsPage />} />
             <Route path="/auditoria" element={<AuditPage />} />
