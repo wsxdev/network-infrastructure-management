@@ -1,8 +1,8 @@
 {
   "name": "network-infrastructure-management",
   "version": "1.0.0",
-  "description": "Sistema de Monitoreo de Infraestructura de Red - ESPOCH FIE",
-  "author": "Equipo de Desarrollo e Ingenieria de Software - ESPOCH FIE",
+  "description": "NetMonitor - Plataforma centralizada para el descubrimiento, monitoreo y administración de infraestructura de red",
+  "author": "Equipo de Desarrollo e Ingeniería de Software - NetMonitor",
   "license": "ISC",
   "private": true,
   "workspaces": [

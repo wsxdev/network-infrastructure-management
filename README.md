@@ -1,8 +1,8 @@
-# Sistema de Monitoreo de Infraestructura de Red (NOC ESPOCH)
+# NetMonitor - Plataforma de Monitoreo y Administración de Redes
 
-Plataforma de alta disponibilidad para la supervisión continua, detección de incidentes y visualización topológica de la infraestructura de red del laboratorio de telecomunicaciones.
+Plataforma centralizada de propósito general para el descubrimiento, monitoreo continuo, detección de incidentes y visualización topológica de infraestructura de red en organizaciones, instituciones educativas y empresas.
 
-Desarrollado en el marco del **Proyecto Integrador de Saberes (PAO 5)** de la **Escuela Superior Politécnica de Chimborazo (ESPOCH)** - Facultad de Informática y Electrónica.
+Proyecto originado en el marco del **Proyecto Integrador de Saberes (PAO 5)** de la **Escuela Superior Politécnica de Chimborazo (ESPOCH)** - Facultad de Informática y Electrónica.
 
 ---
 
