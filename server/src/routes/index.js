@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import authRouter from './auth.routes.js';
 
 const apiRouter = Router();
 
@@ -9,9 +10,11 @@ const apiRouter = Router();
 apiRouter.get('/health', (req, res) => {
   res.status(200).json({
     status: 'UP',
-    message: 'NOC API Base Operativa',
+    message: 'NetMonitor API Base Operativa',
     timestamp: new Date().toISOString()
   });
 });
+
+apiRouter.use('/auth', authRouter);
 
 export default apiRouter;

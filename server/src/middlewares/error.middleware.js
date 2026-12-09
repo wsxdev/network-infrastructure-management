@@ -13,6 +13,7 @@ export function errorHandler(err, req, res, next) {
     success: false,
     message: err.message || 'Error interno del servidor.',
     code: err.code || 'INTERNAL_SERVER_ERROR',
+    ...(err.remainingMinutes !== undefined && { remainingMinutes: err.remainingMinutes }),
     ...(env.NODE_ENV === 'development' && { stack: err.stack })
   });
 }

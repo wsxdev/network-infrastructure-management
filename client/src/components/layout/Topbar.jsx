@@ -6,8 +6,27 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { APP_BRAND } from '../../config/brand';
+import { useAuth } from '../../context/AuthContext';
+
+const ROLE_LABELS = {
+  ADMINISTRATOR: 'Administrador',
+  OPERATOR: 'Operador'
+};
+
+function getInitials(name, email) {
+  const source = (name || email || 'NM').trim();
+  const parts = source.split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
 
 export function Topbar({ onOpenMenu }) {
+  const { user } = useAuth();
+  const displayName = user?.name || user?.email || 'Usuario';
+  const roleLabel = ROLE_LABELS[user?.role] || 'Operador';
+  const initials = getInitials(user?.name, user?.email);
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
       {/* Izquierda: botón móvil + contexto de red general */}
@@ -76,14 +95,14 @@ export function Topbar({ onOpenMenu }) {
           className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-mineral-green-600"
         >
           <div className="w-8 h-8 rounded-full bg-mineral-green-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
-            NM
+            {initials}
           </div>
           <div className="hidden sm:block text-left leading-tight">
             <span className="block text-xs font-semibold text-slate-900">
-              Usuario
+              {displayName}
             </span>
             <span className="block text-[11px] text-slate-500">
-              Sesión pendiente
+              {roleLabel}
             </span>
           </div>
           <ChevronDown
