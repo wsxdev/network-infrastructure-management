@@ -7,11 +7,14 @@ import logoMark from '../assets/netmonitor-isotipo.png';
 export const APP_BRAND = Object.freeze({
   name: 'NetMonitor',
   tagline: 'Monitoreo y administración de redes',
+  sidebarSubtitle: 'Administración de Redes',
+  defaultSiteName: 'Red Principal',
+  defaultSiteSubtitle: 'Infraestructura Local',
   description:
     'Plataforma centralizada para el descubrimiento, monitoreo y administración de infraestructura de red.',
   metaDescription:
     'NetMonitor es una plataforma centralizada para el descubrimiento, monitoreo y administración de dispositivos e infraestructura de red.',
-  pageTitle: 'NetMonitor | Monitoreo y administración de redes',
+  pageTitle: 'NetMonitor',
   environmentLabel: 'Entorno preparado',
   projectStatusLabel: 'Entorno inicial configurado',
   footerNote: 'NetMonitor · Entorno de desarrollo',
