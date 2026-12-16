@@ -1,17 +1,18 @@
 import { Device } from "../models/device.model.js";
+import { normalizeDeviceIp } from "./device-address.js";
 
 const MAC_ADDRESS_PATTERN = /^[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}$/i;
 const CONFLICT_FIELDS =
   "_id name ipAddress macAddress type location status createdAt";
 
 function findActiveDevice(addressFilter) {
-  return Device.findOne({ isDeleted: false, ...addressFilter })
+  return Device.findOne({ isDeleted: { $ne: true }, ...addressFilter })
     .select(CONFLICT_FIELDS)
     .lean();
 }
 
 export async function checkDeviceDuplicates({ ip, mac } = {}) {
-  const ipAddress = ip?.trim();
+  const ipAddress = normalizeDeviceIp(ip);
   const macAddress = mac?.trim();
   const macPattern =
     macAddress && MAC_ADDRESS_PATTERN.test(macAddress)
@@ -40,7 +41,7 @@ function duplicateError(field, conflicts) {
   });
 }
 
-export async function createDeviceWithDuplicateCheck(data) {
+export async function createDeviceWithDuplicateCheck(data, { events } = {}) {
   const addresses = { ip: data.ipAddress, mac: data.macAddress };
   const conflicts = await checkDeviceDuplicates(addresses);
 
@@ -48,8 +49,9 @@ export async function createDeviceWithDuplicateCheck(data) {
     throw duplicateError(conflicts.ipConflict ? "ip" : "mac", conflicts);
   }
 
+  let device;
   try {
-    return await Device.create(data);
+    device = await Device.create(data);
   } catch (error) {
     const { ipAddress, macAddress } = error.keyPattern ?? {};
     if (error.code !== 11000 || (!ipAddress && !macAddress)) {
@@ -59,4 +61,7 @@ export async function createDeviceWithDuplicateCheck(data) {
     const currentConflicts = await checkDeviceDuplicates(addresses);
     throw duplicateError(ipAddress ? "ip" : "mac", currentConflicts);
   }
+
+  events?.emit("device:created", device);
+  return device;
 }

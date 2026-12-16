@@ -7,9 +7,20 @@ export function DeviceHealthCard({
   status = "pending",
   consecutiveFailures = 0,
   lastCheckedAt,
+  lastChecked,
+  isMonitorable,
+  isManaged,
   monitoringStatus,
 }) {
   const isPending = status === "pending";
+  const checkedAt = lastCheckedAt ?? lastChecked;
+  if (status === "unmonitored" || monitoringStatus === "idle" || isMonitorable === false || isManaged === false) {
+    return (
+      <Card title="Estado de verificación">
+        <Badge status="info" label="SIN MONITOREO DIRECTO" />
+      </Card>
+    );
+  }
 
   return (
     <Card title="Estado de verificación" bodyClassName="space-y-4 p-5">
@@ -21,17 +32,13 @@ export function DeviceHealthCard({
         }
       />
 
-      {monitoringStatus === "idle" && (
-        <p className="text-sm text-slate-600">Sin monitoreo directo</p>
-      )}
-
       <FailureThresholdMeter consecutiveFailures={consecutiveFailures} />
 
       <p className="text-sm text-slate-600">
         Último chequeo{" "}
-        {lastCheckedAt ? (
-          <time dateTime={lastCheckedAt}>
-            {new Date(lastCheckedAt).toLocaleString("es-EC")}
+        {checkedAt ? (
+          <time dateTime={checkedAt}>
+            {new Date(checkedAt).toLocaleString("es-EC")}
           </time>
         ) : (
           "Pendiente"

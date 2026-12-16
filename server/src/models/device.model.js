@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
-import { DEVICE_STATUS, DEVICE_TYPES } from "../config/constants.js";
+import { isIP } from "node:net";
+import { resolveMonitoringProfile } from "../domain/monitoring.js";
+import { normalizeDeviceIp, normalizeDeviceMac } from "../services/device-address.js";
+import { DEVICE_STATUS, DEVICE_TYPES, MONITORING_CAPABILITIES } from "../config/constants.js";
 
 const deviceSchema = new mongoose.Schema(
   {
@@ -12,6 +15,8 @@ const deviceSchema = new mongoose.Schema(
     ipAddress: {
       type: String,
       trim: true,
+      set: normalizeDeviceIp,
+      validate: (ip) => ip == null || (isIP(ip) !== 0 && !ip.includes("%")),
       default: null,
       index: true,
     },
@@ -19,8 +24,7 @@ const deviceSchema = new mongoose.Schema(
       type: String,
       trim: true,
       uppercase: true,
-      set: (value) =>
-        typeof value === "string" ? value.replace(/-/g, ":") : value,
+      set: normalizeDeviceMac,
       default: null,
       index: true,
     },
@@ -30,6 +34,8 @@ const deviceSchema = new mongoose.Schema(
       default: DEVICE_TYPES.WORKSTATION,
       required: true,
     },
+    brand: { type: String, trim: true, default: null },
+    model: { type: String, trim: true, default: null },
     location: {
       type: String,
       trim: true,
@@ -66,6 +72,9 @@ const deviceSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isMonitorable: Boolean,
+    monitoringCapability: { type: String, enum: Object.values(MONITORING_CAPABILITIES) },
+    pendingInitialCheck: { type: mongoose.Schema.Types.Mixed, select: false },
     // Baja lógica (RF-02.04: Preservar histórico sin borrar físico)
     isDeleted: {
       type: Boolean,
@@ -91,6 +100,20 @@ const deviceSchema = new mongoose.Schema(
     versionKey: false,
   },
 );
+
+deviceSchema.pre("validate", function syncMonitoringFields() {
+  if (!this.isNew && !["type", "ipAddress", "isManaged"].some((key) => this.isModified(key))) return;
+  const profile = resolveMonitoringProfile({
+    type: this.type,
+    ipAddress: this.isManaged ? this.ipAddress : null,
+  });
+  this.isMonitorable = profile.isMonitorable;
+  this.monitoringCapability = profile.monitoringCapability;
+  if (!profile.isMonitorable) this.status = DEVICE_STATUS.UNMONITORED;
+  else if (this.status === DEVICE_STATUS.UNMONITORED) this.status = DEVICE_STATUS.PENDING;
+});
+
+deviceSchema.index({ isMonitorable: 1, ipAddress: 1 });
 
 // Índice compuesto para evitar colisiones de IPs activas
 deviceSchema.index({ ipAddress: 1, isDeleted: 1 });
@@ -120,4 +143,5 @@ deviceSchema.index(
   },
 );
 
-export const Device = mongoose.model("Device", deviceSchema);
+export const Device = mongoose.models.Device ?? mongoose.model("Device", deviceSchema);
+export default Device;

@@ -63,7 +63,9 @@ export function DuplicateAlert({
               <dt>Estado actual</dt>
               <dd>
                 {device.status ? (
-                  <Badge status={device.status} />
+                  device.status === "unmonitored"
+                    ? <Badge status="info" label="SIN MONITOREO DIRECTO" />
+                    : <Badge status={device.status} />
                 ) : (
                   "No informado"
                 )}

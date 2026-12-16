@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import { env } from './config/environment.js';
 import apiRouter from './routes/index.js';
+import inventoryChecks from './routes/inventory-checks.routes.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 
 const app = express();
@@ -38,6 +39,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // Enrutador de la API REST
+app.use('/api/devices', inventoryChecks);
 app.use('/api', apiRouter);
 
 // Manejador centralizado de errores

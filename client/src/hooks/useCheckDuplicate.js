@@ -11,9 +11,11 @@ export function useCheckDuplicate({
   macAddress = "",
   enabled = true,
 } = {}) {
-  const ipText = ipAddress.trim();
-  const macText = macAddress.trim();
-  const ip = ipv4Regex.test(ipText) ? ipText : "";
+  const ipText = (ipAddress ?? "").trim();
+  const macText = (macAddress ?? "").trim();
+  const ipv6 = ipText.includes(":") && /^[a-f0-9:.]+$/i.test(ipText) &&
+    URL.canParse(`http://[${ipText}]/`);
+  const ip = ipv4Regex.test(ipText) || ipv6 ? ipText : "";
   const mac = macRegex.test(macText) ? macText : "";
 
   const [settled, setSettled] = useState(null);
@@ -44,7 +46,7 @@ export function useCheckDuplicate({
     },
   });
 
-  const result = isReady && !query.isFetching ? query.data : undefined;
+  const result = isReady && query.isSuccess && !query.isFetching ? query.data : undefined;
 
   return {
     ipConflict: result?.ipConflict ?? null,

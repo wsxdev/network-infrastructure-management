@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { Queue } from "bullmq";
+import { DEVICE_TYPES, DEVICE_STATUS, MONITORING_CAPABILITIES } from "../config/constants.js";
 
 export const INITIAL_DEVICE_CHECK_QUEUE = "initial-device-checks";
 
@@ -15,7 +16,12 @@ export function canCheckDevice(device) {
 
   return (
     isMonitorable === true &&
+    device.isManaged !== false &&
+    device.type !== DEVICE_TYPES.SWITCH_UNMANAGED &&
+    device.status !== DEVICE_STATUS.UNMONITORED &&
+    device.monitoringCapability !== MONITORING_CAPABILITIES.NONE &&
     device?.isDeleted !== true &&
+    !ipAddress.includes("%") &&
     isIP(ipAddress) !== 0
   );
 }
@@ -35,7 +41,13 @@ export async function enqueueInitialDeviceCheck(device, queue) {
   await queue.add(
     "initial-device-check",
     { deviceId },
-    { jobId: `initial-device-check-${deviceId}` },
+    {
+      jobId: `initial-device-check-${deviceId}`,
+      attempts: 3,
+      backoff: { type: "exponential", delay: 1000 },
+      removeOnComplete: 1000,
+      removeOnFail: 1000,
+    },
   );
 
   return { enqueued: true };
